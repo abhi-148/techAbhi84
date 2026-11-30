@@ -35,7 +35,7 @@ export async function issueOtp({ type, id, email, name = '' }) {
     });
   } catch (e) {
     await pool.query('UPDATE email_otps SET consumed_at=UTC_TIMESTAMP() WHERE id=?', [ins.insertId]);
-    console.error('OTP email failed:', e?.code || e?.name);   // no code, address or message body in logs
+    console.error('OTP email failed:', e?.code || e?.name, String(e?.message || 'Unknown email error').slice(0, 500)); // diagnostic only; never log OTP, recipient, or credentials
     throw fail(502, 'EMAIL_SEND_FAILED', 'We could not send the email. Please try again in a moment.');
   }
   return { expires_in: OTP_TTL_MIN * 60, resend_after: OTP_COOLDOWN_S };
